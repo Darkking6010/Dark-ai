@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="DARK AI kişisel yapay zekâ asistanı">
+<link rel="manifest" href="manifest.webmanifest">
+<title>DARK AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#14223a;--line:#243651;--blue:#3998ff;--text:#edf4ff;--muted:#9aabc2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17345a 0,transparent 55%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
+.app{max-width:760px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:12px;padding:17px 4px;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#267fe0,#102c50);display:grid;place-items:center;font-weight:900;box-shadow:0 0 25px #247bd944}
+h1{font-size:18px;letter-spacing:2px;margin:0}header small{color:var(--muted)}.spacer{flex:1}
+.iconbtn,.secondary{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px}
+main{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 0}
+.welcome{text-align:center;padding:34px 12px 20px}.orb{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#8bc8ff,#1767b8 48%,#0b1b31 75%);box-shadow:0 0 42px #278fff55;font-size:30px}
+.welcome h2{font-size:25px;margin:0 0 8px}.welcome p{color:var(--muted);margin:0 auto;max-width:330px;line-height:1.5}
+.quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px}.chip{border:1px solid var(--line);background:#0d1727;color:#cfe3ff;padding:9px 12px;border-radius:20px;font-size:13px}
+#messages{display:flex;flex-direction:column;gap:12px}.msg{max-width:88%;padding:12px 14px;border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:linear-gradient(135deg,#176ac0,#164a85);border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}.meta{font-size:11px;color:var(--muted);margin-bottom:4px}
+.composer{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 18%)}
+.entry{display:flex;align-items:flex-end;gap:8px;padding:8px;background:#101a2b;border:1px solid #2b4262;border-radius:18px;box-shadow:0 8px 30px #0005}
+textarea{flex:1;resize:none;max-height:130px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:10px 6px}
+.send{border:0;background:var(--blue);color:#04101f;font-weight:800;border-radius:13px;width:44px;height:44px;font-size:19px}
+.status{font-size:11px;color:var(--muted);text-align:center;padding:8px}
+#settings{display:none;position:fixed;inset:0;background:#000a;z-index:5;padding:18px;overflow:auto}
+.sheet{max-width:560px;margin:5vh auto;background:#0e192a;border:1px solid var(--line);border-radius:20px;padding:18px}
+.sheet h2{margin-top:0}.field{display:block;margin:14px 0}.field span{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input{width:100%;background:#081321;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.primary{background:var(--blue);color:#061426;border:0;border-radius:11px;padding:11px 15px;font-weight:700}
+.note{color:var(--muted);font-size:12px;line-height:1.5}
+@media(min-width:600px){.app{padding-left:22px;padding-right:22px}.welcome{padding-top:65px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">D</div><div><h1>DARK AI</h1><small>Kişisel yapay zekâ asistanı</small></div><div class="spacer"></div><button class="iconbtn" id="settingsBtn" aria-label="Ayarlar">⚙</button></header>
+<main>
+<section class="welcome" id="welcome"><div class="orb">✦</div><h2>Merhaba, ben DARK AI.</h2><p>Nasıl yardımcı olabilirim? Sohbet etmek için aşağıya yaz.</p><div class="quick"><button class="chip" data-prompt="Bugün için bir plan hazırla.">Günümü planla</button><button class="chip" data-prompt="Python öğrenmeye nereden başlamalıyım?">Bir şey öğret</button><button class="chip" data-prompt="Bana yaratıcı bir fikir ver.">Fikir üret</button></div></section>
+<div id="messages"></div>
+</main>
+<div class="composer"><div class="entry"><button class="iconbtn" id="micBtn" title="Sesle yaz">🎙</button><textarea id="prompt" rows="1" placeholder="DARK AI'ye mesaj yaz..."></textarea><button class="send" id="sendBtn" aria-label="Gönder">➤</button></div><div class="status" id="status">Arayüz hazır · Yapay zekâ bağlantısı henüz kurulmadı</div></div>
+</div>
+<div id="settings"><div class="sheet"><h2>Bağlantı ayarları</h2><p class="note">Bu sürüm mobil arayüz ve hafıza iskeletidir. Gerçek AI yanıtları için OpenAI uyumlu bir API uç noktası gerekir. API anahtarını yalnızca güvendiğin sağlayıcıda kullan.</p>
+<label class="field"><span>API adresi (OpenAI uyumlu)</span><input id="endpoint" placeholder="https://.../v1/chat/completions"></label>
+<label class="field"><span>Model adı</span><input id="model" placeholder="Model adı"></label>
+<label class="field"><span>API anahtarı (isteğe bağlı)</span><input id="apikey" type="password" placeholder="API key"></label>
+<p class="note">Gizlilik: Anahtar ve sohbetler bu tarayıcının yerel depolamasında tutulur. Paylaşılan cihazlarda kaydetme.</p>
+<div class="actions"><button class="primary" id="saveSettings">Kaydet</button><button class="secondary" id="closeSettings">Kapat</button><button class="secondary" id="clearChat">Sohbeti sil</button></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), messages=$('#messages'), promptBox=$('#prompt');
+let history=JSON.parse(localStorage.getItem('darkai_history')||'[]');
+function render(){messages.innerHTML='';history.forEach(m=>addBubble(m.role,m.content,false));$('#welcome').style.display=history.length?'none':'block';}
+function addBubble(role,content,save=true){const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'assistant');el.textContent=content;messages.appendChild(el);if(save){history.push({role,content});localStorage.setItem('darkai_history',JSON.stringify(history.slice(-100)));}messages.scrollIntoView({behavior:'smooth',block:'end'});}
+function cfg(){return {endpoint:localStorage.getItem('darkai_endpoint')||'',model:localStorage.getItem('darkai_model')||'',key:localStorage.getItem('darkai_key')||''};}
+async function send(text){text=(text||promptBox.value).trim();if(!text)return;promptBox.value='';addBubble('user',text);$('#welcome').style.display='none';const c=cfg();if(!c.endpoint||!c.model){addBubble('assistant','DARK AI arayüzü hazır. Gerçek yapay zekâ yanıtlarını etkinleştirmek için ⚙ Ayarlar bölümünden uyumlu bir model API adresi ve model adı eklemelisin. Bu alanlar bağlanana kadar sohbetlerin cihazında saklanır.');return;}
+$('#status').textContent='DARK AI düşünüyor…';$('#sendBtn').disabled=true;
+try{const r=await fetch(c.endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(c.key?{Authorization:'Bearer '+c.key}:{})},body:JSON.stringify({model:c.model,messages:[{role:'system',content:'Sen DARK AI adlı, Türkçe konuşan, yardımcı ve güvenli kişisel asistansın.'},...history.slice(-20)]})});if(!r.ok)throw new Error('Sunucu yanıtı: '+r.status);const data=await r.json();const answer=data.choices?.[0]?.message?.content||'Yanıt alınamadı.';addBubble('assistant',answer);$('#status').textContent='Bağlantı yanıt verdi';}catch(e){addBubble('assistant','Bağlantı kurulamadı: '+e.message+'. API adresini, model adını, internet bağlantısını ve sağlayıcının tarayıcı erişim (CORS) iznini kontrol et.');$('#status').textContent='Bağlantı hatası';}finally{$('#sendBtn').disabled=false;}}
+$('#sendBtn').onclick=()=>send();promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>send(b.dataset.prompt));
+$('#settingsBtn').onclick=()=>{$('#endpoint').value=cfg().endpoint;$('#model').value=cfg().model;$('#apikey').value=cfg().key;$('#settings').style.display='block';};
+$('#closeSettings').onclick=()=>$('#settings').style.display='none';
+$('#saveSettings').onclick=()=>{localStorage.setItem('darkai_endpoint',$('#endpoint').value.trim());localStorage.setItem('darkai_model',$('#model').value.trim());localStorage.setItem('darkai_key',$('#apikey').value.trim());$('#settings').style.display='none';$('#status').textContent='Ayarlar kaydedildi';};
+$('#clearChat').onclick=()=>{if(confirm('Tüm sohbet geçmişi silinsin mi?')){history=[];localStorage.removeItem('darkai_history');render();}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#micBtn').onclick=()=>{if(!SR){alert('Bu tarayıcı ses tanımayı desteklemiyor. Android Chrome deneyebilirsin.');return;}const rec=new SR();rec.lang='tr-TR';rec.onresult=e=>{promptBox.value=e.results[0][0].transcript;};rec.start();};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
